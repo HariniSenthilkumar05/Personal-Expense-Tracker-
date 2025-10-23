@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Your Expenses</h2>
+<p>Total Spent: ₹{{ total }}</p>
+
+<!-- Add Expense Button -->
+<a href="{{ url_for('add_expense') }}" class="btn btn-primary mb-3">Add Expense</a>
+
+{% if expenses %}
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Category</th>
+            <th>Amount</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for e in expenses %}
+        <tr>
+            <td>{{ e.category }}</td>
+            <td>{{ e.amount }}</td>
+            <td>{{ e.date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ e.description }}</td>
+            <td>
+                <a href="{{ url_for('edit_expense', id=e.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('delete_expense', id=e.id) }}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- Pie Chart -->
+<h3>Expenses by Category</h3>
+<canvas id="pieChart" class="pie-chart"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const data = {
+    labels: {{ categories.keys()|list|safe }},
+    datasets: [{
+        data: {{ categories.values()|list|safe }},
+        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40', '#C9CBCF', '#FF6384'],
+    }]
+};
+
+const config = {
+    type: 'pie',
+    data: data,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            },
+        },
+    },
+};
+
+new Chart(document.getElementById('pieChart'), config);
+</script>
+
+{% else %}
+<p>No expenses added yet.</p>
+{% endif %}
+
+{% endblock %}
